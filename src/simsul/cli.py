@@ -218,8 +218,10 @@ def work(a, template: list[str], who: str, todo: list) -> str:
                 note = f"agent error: {r['error'][:200]}" if r["status"] == "agent error" else report.judge(r)["report"] + (", left out" if report.why_left_out(r) else "")
                 print(f"[{state['finished']}/{len(todo)}] {report.label(r)}: work {'ok' if all(c['ok'] for c in r['checks']) else 'not ok'}, {note} ({r['seconds']:.0f} s)", file=sys.stderr)
 
-    def interrupt(*_):
-        raise KeyboardInterrupt
+    interrupted = threading.Event()
+
+    def interrupt(*_):  # no exception here: before Python 3.13 one inside join() makes a live thread count as finished
+        interrupted.set()
 
     # SIGHUP comes when the terminal is closed. Under nohup it is ignored, and stays so.
     signals = [x for x in (signal.SIGINT, signal.SIGTERM, signal.SIGHUP) if signal.getsignal(x) != signal.SIG_IGN]
@@ -229,17 +231,17 @@ def work(a, template: list[str], who: str, todo: list) -> str:
         for t in threads:
             t.start()
         for t in threads:
-            while t.is_alive():
+            while t.is_alive() and not interrupted.is_set():
                 t.join(0.2)
-    except KeyboardInterrupt:
-        for sig in signals:
-            signal.signal(sig, signal.SIG_IGN)  # a second Ctrl+C must not cut the cleaning short
-        state["halted"] = "interrupted"
-        processes.stop()
-        with suppress(OSError):  # the terminal can be gone
-            print("Stopping the agents and deleting their copies.", file=sys.stderr)
-        for t in threads:
-            t.join()
+        if interrupted.is_set():
+            for sig in signals:
+                signal.signal(sig, signal.SIG_IGN)  # a second Ctrl+C must not cut the cleaning short
+            state["halted"] = "interrupted"
+            processes.stop()
+            with suppress(OSError):  # the terminal can be gone
+                print("Stopping the agents and deleting their copies.", file=sys.stderr)
+            for t in threads:
+                t.join()
     finally:
         for sig, old in before.items():
             signal.signal(sig, old)

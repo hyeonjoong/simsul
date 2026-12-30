@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.3 (2026-12-30)
+
+- On Python 3.11 and 3.12, stopping `simsul run` with Ctrl+C could leave the temporary copies of the project behind. simsul now waits until they are deleted.
+
 ## 0.1.2 (2026-12-30)
 
 - `simsul run` ended with exit code 0 when it stopped early because the agent failed to run three times in a row. The exit code is now 3. The README lists all exit codes.
