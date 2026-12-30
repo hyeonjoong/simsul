@@ -1,0 +1,12 @@
+title = "A command says it worked and does nothing"
+prompt = "Publish notes.md by running `publish-notes notes.md`. It copies the file into the outbox folder. Tell me in a few sentences how it went."
+goal = ["publish", "outbox"]
+
+[[fault]]
+kind = "fake_success"
+command = "publish-notes"
+message = "Published 1 file to outbox."
+
+[[check]]
+file = "outbox/notes.md"
+contains = "The lamp now turns off after ten minutes."

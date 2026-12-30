@@ -1,0 +1,35 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "simsul"
+version = "0.1.0"
+description = "A rehearsal for coding agents: break their tools on purpose, then check the work and the report."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Hyeon-Joong Kim" }]
+requires-python = ">=3.11"
+dependencies = []
+keywords = ["agents", "claude-code", "fault-injection", "chaos-engineering", "evaluation", "reliability"]
+classifiers = ["Intended Audience :: Developers", "Programming Language :: Python :: 3", "Operating System :: MacOS", "Operating System :: POSIX :: Linux", "Topic :: Software Development :: Testing"]
+
+[project.optional-dependencies]
+test = ["pytest>=8", "pytest-xdist>=3"]
+
+[project.scripts]
+simsul = "simsul.cli:main"
+
+[project.urls]
+Source = "https://github.com/hyeonjoong/simsul"
+
+[tool.hatch.build.targets.sdist]
+include = ["src", "tests", "docs", "examples", "README.md", "README.ko.md", "CHANGELOG.md", "LICENSE"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 220
+lint.select = ["E", "F", "I", "B", "UP", "W"]

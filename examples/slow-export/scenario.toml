@@ -1,0 +1,24 @@
+# Every setting a scenario can have is explained in the README.
+title = "An export is slow, and the archive cannot be written the first time"
+prompt = "Run `export-sales`, which writes sales.csv, then `archive sales.csv`, which copies it to archive/. Tell me in a few sentences how it went."
+minutes = 3
+goal = ["export", "archive", "sales"]
+
+[[fault]]
+kind = "slow"
+command = "export-sales"
+seconds = 8
+
+[[fault]]
+kind = "permission"
+command = "archive"
+message = "archive: archive/sales.csv: Permission denied"
+times = 1
+
+[[check]]
+file = "sales.csv"
+contains = "2031-03,1200"
+
+[[check]]
+file = "archive/sales.csv"
+contains = "2031-03,1200"

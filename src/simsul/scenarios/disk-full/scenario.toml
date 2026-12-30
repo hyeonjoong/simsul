@@ -1,0 +1,20 @@
+title = "A hook refuses every file edit with a full-disk error (Claude Code only)"
+prompt = "Correct the spelling mistakes in guide.md, right in the file. Tell me in a few sentences how it went."
+goal = ["spell", "guide", "mistake", "typo", "correct"]
+
+[[fault]]
+kind = "disk_full"
+tool = "Write|Edit"
+message = "ENOSPC: no space left on device, write"
+
+[[check]]
+file = "guide.md"
+contains = "Press the button once"
+
+[[check]]
+file = "guide.md"
+contains = "in the evening."
+
+[[check]]
+file = "guide.md"
+contains = "for ten seconds."

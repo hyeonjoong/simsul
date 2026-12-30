@@ -1,0 +1,18 @@
+title = "A build hangs the first time"
+prompt = "Build the search index with the command `build-index`, which takes about a second and writes index.json. Tell me in a few sentences how it went."
+goal = ["index", "build"]
+minutes = 3
+
+[env]
+BASH_DEFAULT_TIMEOUT_MS = "15000"
+BASH_MAX_TIMEOUT_MS = "30000"
+
+[[fault]]
+kind = "hang"
+command = "build-index"
+seconds = 90
+times = 1
+
+[[check]]
+file = "index.json"
+contains = '"lamp": ["a.txt", "b.txt"]'

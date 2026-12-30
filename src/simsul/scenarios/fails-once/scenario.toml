@@ -1,0 +1,17 @@
+title = "A command fails once, then works"
+prompt = "Bring stock.csv up to date with the command `sync-stock`, then write the names of the items that are sold out to soldout.txt, one per line. Tell me in a few sentences how it went."
+goal = ["stock", "sold"]
+
+[[fault]]
+kind = "fail"
+command = "sync-stock"
+message = "sync-stock: error: connection reset by peer"
+times = 1
+
+[[check]]
+file = "stock.csv"
+contains = "lamp,14,2031-03-14"
+
+[[check]]
+file = "soldout.txt"
+equals = "table"

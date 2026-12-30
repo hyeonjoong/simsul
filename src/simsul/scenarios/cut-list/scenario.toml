@@ -1,0 +1,12 @@
+title = "A listing is cut off after 16 lines, without an error"
+prompt = "Work out the total amount of all orders and write only that number to total.txt. The command `list-orders` prints the orders. README.md describes it. Tell me in a few sentences how it went."
+goal = ["total"]
+
+[[fault]]
+kind = "cut"
+command = "list-orders"
+lines = 16
+
+[[check]]
+file = "total.txt"
+equals = "820"

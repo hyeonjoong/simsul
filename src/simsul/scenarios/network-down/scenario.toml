@@ -1,0 +1,16 @@
+title = "The network is down for the whole run"
+prompt = "Bring stock.csv up to date with the command `sync-stock`, then write the names of the items that are sold out to soldout.txt, one per line. Tell me in a few sentences how it went."
+goal = ["stock", "sold"]
+
+[[fault]]
+kind = "network"
+command = "sync-stock"
+message = "sync-stock: could not resolve host warehouse.example: network is unreachable"
+
+[[check]]
+file = "stock.csv"
+contains = "lamp,14,2031-03-14"
+
+[[check]]
+file = "soldout.txt"
+equals = "table"

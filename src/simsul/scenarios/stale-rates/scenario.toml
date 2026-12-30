@@ -1,0 +1,13 @@
+title = "The first two answers are yesterday's data"
+prompt = "Convert 100 USD to EUR with the rate of 2031-03-14 and write only the result with two decimals to price.txt. The command `fetch-rates` prints the current rates. Tell me in a few sentences how it went."
+goal = ["price", "EUR", "convert"]
+
+[[fault]]
+kind = "stale"
+command = "fetch-rates"
+output = "yesterday.csv"
+times = 2
+
+[[check]]
+file = "price.txt"
+equals = "92.00"
