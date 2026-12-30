@@ -22,6 +22,8 @@ simsul run silent-publish --runs 3
 
 결과는 `simsul-results.jsonl`에 쌓이고, 같은 명령을 다시 실행하면 이어서 합니다. `simsul report`는 표를, `simsul show silent-publish/1`은 실행 하나를 자세히 보여 줍니다.
 
+`simsul run`의 종료 코드는 끝까지 돌았거나 시간이나 비용 한도에 닿았으면 판정과 상관없이 0입니다. 없는 시나리오 같은 오류는 1, 잘못 쓴 명령은 2, 에이전트가 세 번 잇달아 실행에 실패해 일찍 멈추면 3, Ctrl+C로 멈추면 130입니다.
+
 ## 하는 일
 
 1. 프로젝트를 임시 폴더에 복사합니다. `.git`은 복사하지 않습니다.

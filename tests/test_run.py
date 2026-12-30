@@ -284,6 +284,12 @@ def test_a_broken_agent_is_not_counted_and_is_tried_again(tmp_path, capsys):
     assert len(out.read_text(encoding="utf-8").splitlines()) == 3
 
 
+def test_stopping_after_three_failures_of_the_agent_has_its_own_exit_code(tmp_path, capsys):
+    code, out = go(tmp_path, "broken", "--runs", "5", "--jobs", "1")
+    assert code == 3 and len(out.read_text(encoding="utf-8").splitlines()) == 3
+    assert "Stopped early: the agent failed to run three times in a row." in capsys.readouterr().out
+
+
 def test_odd_characters_in_a_message_keep_the_results_readable(tmp_path, capsys):
     code, out = go(tmp_path, "separator")
     assert code == 0 and [r["message"] for r in report.read(out)] == ["Done.\u2028Published \ud83d."] * 3

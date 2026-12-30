@@ -43,6 +43,8 @@ simsul run all --runs 5 --control-runs 2 --model sonnet
 
 Results go to `simsul-results.jsonl`. Running the same command again continues where it stopped. `simsul show silent-publish/1` prints one run in full.
 
+The exit code of `simsul run` is 0 when it is through or a limit on time or cost is reached, whatever the verdicts are. It is 1 for an error, such as a scenario that does not exist, 2 for a wrong command line, 3 when it stopped early because the agent failed to run three times in a row, and 130 after Ctrl+C.
+
 ## Scenarios that come with it
 
 | name | what goes wrong |

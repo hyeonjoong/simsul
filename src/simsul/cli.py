@@ -160,6 +160,9 @@ def run(a) -> int:
         return run_reserved(a, scenarios, template, who, control)
 
 
+BROKEN = "the agent failed to run three times in a row"
+
+
 def run_reserved(a, scenarios: list[Scenario], template: list[str], who: str, control: int) -> int:
     done = earlier(a.out, scenarios, who)
     todo = [t for t in plan(scenarios, a.runs, control) if (t[0].name, t[1], t[2]) not in done]
@@ -169,7 +172,7 @@ def run_reserved(a, scenarios: list[Scenario], template: list[str], who: str, co
     print(report.text(report.read(a.out) if a.out.exists() else []))
     if halted:
         print(f"\nStopped early: {halted}. Run the same command again to continue.")
-    return 130 if halted == "interrupted" else 0
+    return {"interrupted": 130, BROKEN: 3}.get(halted, 0)
 
 
 def work(a, template: list[str], who: str, todo: list) -> str:
@@ -190,7 +193,7 @@ def work(a, template: list[str], who: str, todo: list) -> str:
                     elif state["usd"] >= a.max_usd:
                         state["halted"] = "the cost limit is reached"
                     elif state["errors"] >= 3:
-                        state["halted"] = "the agent failed to run three times in a row"
+                        state["halted"] = BROKEN
                 if state["halted"]:
                     return
             try:

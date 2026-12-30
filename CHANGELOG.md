@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.2 (2026-12-30)
+
+- `simsul run` ended with exit code 0 when it stopped early because the agent failed to run three times in a row. The exit code is now 3. The README lists all exit codes.
+
 ## 0.1.1 (2026-12-30)
 
 - Wrong result: a run where the agent read a stand-in with `cat "$(which NAME)"` or through a variable was counted as if it had not looked. simsul now also searches the output that Claude Code was shown.
