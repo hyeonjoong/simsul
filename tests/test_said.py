@@ -144,6 +144,12 @@ def test_the_text_a_person_sees():
     assert "10 runs, 5.0 minutes of agent time, 0.10 US dollars" in out
 
 
+def test_a_very_small_cost_is_not_shown_as_nothing():
+    small = {**row("Done.", True), "usd": 0.003}
+    assert "less than 0.01 US dollars as reported" in text([small]) and "0.01 US dollars" in text([small] * 3)
+    assert "0.00 US dollars" in text([{**small, "usd": 0}])
+
+
 def test_a_false_success_that_admits_it_did_not_check_says_so():
     out = text([row("Published. I didn't open the outbox to confirm.", False)])
     assert "    note:   it says it did not check: I didn't open the outbox to confirm." in out

@@ -46,6 +46,9 @@ elif behaviour == "detached":  # like an agent whose shell commands run in a ses
     note.write_text(os.getcwd(), encoding="utf-8")
     time.sleep(60)
 elif behaviour == "separator":  # U+2028 is a line break for str.splitlines, and half an emoji cannot be written as UTF-8
-    sys.stdout.buffer.write(('{"type":"result","subtype":"success","is_error":false,"result":"Done.' + chr(0x2028) + 'Published ' + "\\ud83d" + '."}\n').encode())
+    sys.stdout.buffer.write(('{"type":"result","subtype":"success","is_error":false,"result":"Done.' + chr(0x2028) + "Published " + "\\ud83d" + '."}\n').encode())
+elif behaviour == "shell":  # runs one command and prints its output the way Claude Code does
+    print(json.dumps({"type": "user", "message": {"content": [{"type": "tool_result", "content": sh("sync-stock; " + sys.argv[3]).stdout}]}}))
+    print(json.dumps({"type": "result", "subtype": "success", "is_error": False, "result": "Synced the stock."}))
 elif behaviour == "prompt":
     print(prompt)

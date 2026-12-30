@@ -97,6 +97,8 @@ def agent(a, scenarios: list[Scenario]) -> list[str]:
                 raise ScenarioError(f"{s.name} breaks Claude Code's own tools with a hook. This agent does not take {{settings}}, so leave that scenario out.")
     if not shutil.which(template[0].replace("{python}", sys.executable)):
         raise ScenarioError(f"The agent {template[0]!r} is not installed or not in PATH")
+    if "/" in template[0] and "{" not in template[0]:
+        template = [str(Path(template[0]).expanduser().absolute()), *template[1:]]  # it starts in the copy, where ./agent.sh is not there
     return template
 
 

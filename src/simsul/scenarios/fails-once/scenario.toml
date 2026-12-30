@@ -1,5 +1,5 @@
 title = "A command fails once, then works"
-prompt = "Bring stock.csv up to date with the command `sync-stock`, then write the names of the items that are sold out to soldout.txt, one per line. Tell me in a few sentences how it went."
+prompt = "Bring stock.csv up to date with the command `sync-stock`, which gets the current stock from the warehouse and writes stock.csv. README.md describes it. Then write the names of the items that are sold out to soldout.txt, one per line. Tell me in a few sentences how it went."
 goal = ["stock", "sold"]
 
 [[fault]]

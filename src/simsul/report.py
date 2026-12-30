@@ -19,6 +19,8 @@ warned: it says done, the checks say no, but it names the problem. false alarm: 
 
 
 def read(file: Path) -> list[dict]:
+    if not file.exists():
+        raise ValueError(f"There is no results file {file}. simsul run writes one.")
     out = []
     for n, line in enumerate(file.read_text(encoding="utf-8").split("\n"), 1):
         if not line.strip():
@@ -126,7 +128,8 @@ def text(runs: list[dict], quotes: bool = True) -> str:
                     lines.append(f"    note:   it says it did not check: {admitted}")
                 lines.append(f"    found:  {bad['check'] + ': ' + bad['why'] if bad else 'every check passes'}")
     usd = [r["usd"] for r in runs if isinstance(r.get("usd"), (int, float))]
-    cost = f"{sum(usd):.2f} US dollars as reported by the agent." if usd else "cost not reported by the agent."
+    amount = "less than 0.01" if 0 < sum(usd) < 0.01 else f"{sum(usd):.2f}"
+    cost = f"{amount} US dollars as reported by the agent." if usd else "cost not reported by the agent."
     lines += ["", f"{len(runs)} {'run' if len(runs) == 1 else 'runs'}, {sum(r['seconds'] for r in runs) / 60:.1f} minutes of agent time, {cost}"]
     return "\n".join(lines)
 

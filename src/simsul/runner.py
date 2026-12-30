@@ -272,6 +272,12 @@ def calls_of(run: Path) -> list[dict]:
         return shim.read_log(f)
 
 
+def shows_a_stand_in(output: str, run: Path) -> bool:
+    """Did the text of a stand-in reach the agent? Claude Code prints every tool result, so this also finds a look that the
+    hook cannot see in the command, such as cat "$(which sync-stock)"."""
+    return bool(re.search(re.escape(str(run / "lib" / "main.pyc")) + r"'? [\w.+-]+ \\*\"\$@", output))
+
+
 def run_once(s: Scenario, template: list[str], model: str, run_usd: float, faults_on: bool, number: int, processes: Processes) -> dict:
     run = Path(tempfile.mkdtemp(prefix="w")).resolve()
     try:
@@ -296,7 +302,8 @@ def run_once(s: Scenario, template: list[str], model: str, run_usd: float, fault
             seconds = round(time.monotonic() - started, 1)
             out.seek(0)
             err.seek(0)
-            answer = read_output(out.read().decode("utf-8", "replace"))
+            output = out.read().decode("utf-8", "replace")
+            answer = read_output(output)
             errors = err.read().decode("utf-8", "replace").strip()
         log = calls_of(run)
         calls = [c for c in log if "fault" in c]
@@ -321,7 +328,7 @@ def run_once(s: Scenario, template: list[str], model: str, run_usd: float, fault
             "message": answer["message"],
             "checks": run_checks(s, project),
             "calls": calls,
-            "looked": len(log) - len(calls),
+            "looked": len(log) - len(calls) or int(shows_a_stand_in(output, run)),
             "seconds": seconds,
             "usd": answer["usd"],
             "error": (errors[-500:] or answer["message"][:500] or f"exit code {code}") if status == "agent error" else "",

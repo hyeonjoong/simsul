@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "simsul"
-version = "0.1.0"
+version = "0.1.1"
 description = "A rehearsal for coding agents: break their tools on purpose, then check the work and the report."
 readme = "README.md"
 license = "MIT"

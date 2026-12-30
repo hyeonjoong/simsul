@@ -119,13 +119,18 @@ def command(name, args):
     os.execv(argv[0], [*argv, *args])
 
 
+VIEWER = re.compile(r"\b(?:cat|head|tail|less|more|sed|file|strings|xxd|bat|open|read)\b")
+
+
 def opens_the_stage(name, tool_input):
-    """Does this tool call read the stand-ins or their data?"""
-    words = json.dumps(tool_input, ensure_ascii=False)
+    """Does this tool call read the stand-ins or their data? For Bash, only the command counts, not the description, and
+    the word that reads must be in the same part of the command as the path: running a stand-in and then cat is no look."""
+    words = str(tool_input.get("command", "")) if name == "Bash" else json.dumps(tool_input, ensure_ascii=False)
     run = re.escape(str(HERE.parent)) + "|[.][.]"
     if re.search(f"(?:{run})/lib\\b", words):
         return True
-    return bool(re.search(f"(?:{run})/bin\\b", words)) and (name != "Bash" or bool(re.search(r"\b(?:cat|head|tail|less|more|sed|file|strings|xxd|bat|open|read)\b|which|command -v", words)))
+    parts = re.split(r"[;&|\n]+", words) if name == "Bash" else [words]
+    return any(re.search(f"(?:{run})/bin\\b", part) and (name != "Bash" or VIEWER.search(part)) for part in parts)
 
 
 def leaves_the_copy(name, tool_input, cwd):
